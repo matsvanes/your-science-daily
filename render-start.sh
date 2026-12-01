@@ -25,17 +25,20 @@ if [ -n "${GITHUB_TOKEN:-}" ] && [ -n "${GITHUB_REPO:-}" ]; then
   REMOTE_URL="https://${GITHUB_TOKEN}@github.com/${GITHUB_REPO}.git"
   if [ ! -d "$REPO_DIR/.git" ]; then
     echo "render-start: cloning ${GITHUB_REPO}"
-    timeout 300 git clone --quiet "$REMOTE_URL" "$REPO_DIR" || fail "couldn't clone ${GITHUB_REPO} (git exit $?)."
+    # --filter=blob:none: every commit, but only the files of the latest one
+    # (older versions come on demand) - the full history of data/ and out/
+    # is tens of MB and slow to clone, and Render stops waiting for the port.
+    timeout 120 git clone --quiet --single-branch --filter=blob:none "$REMOTE_URL" "$REPO_DIR" || fail "couldn't clone ${GITHUB_REPO} (git exit $?)."
   else
     # Re-used across a restart within the same instance (unusual on the free
     # tier, but harmless either way) - refresh the token and snap to
     # origin/main rather than trusting whatever local state is still there,
     # since every real change is already pushed immediately by sync_files.
     git -C "$REPO_DIR" remote set-url origin "$REMOTE_URL"
-    timeout 300 git -C "$REPO_DIR" fetch --quiet origin || fail "couldn't fetch ${GITHUB_REPO} (git exit $?)."
+    timeout 120 git -C "$REPO_DIR" fetch --quiet origin || fail "couldn't fetch ${GITHUB_REPO} (git exit $?)."
     git -C "$REPO_DIR" reset --hard origin/main
   fi
-  echo "render-start: cloned; starting the dashboard"
+  echo "render-start: cloned in ${SECONDS}s; starting the dashboard"
   cd "$REPO_DIR"
 else
   echo "render-start: GITHUB_TOKEN or GITHUB_REPO isn't set - the dashboard can't save anything." >&2

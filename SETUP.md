@@ -12,7 +12,7 @@ When you're done:
 1. On the Your Science Daily repository page, click **Use this template** → **Create a new repository**. (If there's no such button, click **Fork** instead.)
 2. Give it a name, for example `your-science-daily`.
 3. Choose **Public** or **Private**:
-   - **Public**: the podcast feed works in any podcast app and GitHub Actions is unlimited. Your reading list, ratings and interest profile (the `data/` folder) are visible to anyone.
+   - **Public**: the podcast feed works in any podcast app and GitHub Actions is unlimited. Your reading list, ratings and interest profile (the `data/` folder) are visible to anyone - including any text you capture from paywalled papers, so don't capture those in a public repository (see the README's [Access to papers and personal use](README.md#access-to-papers-and-personal-use)).
    - **Private**: your data stays private, but episodes can only be played in the Your Science Daily Android app, GitHub Pages needs a paid GitHub plan for private repositories, and Actions has 2,000 free minutes a month (a daily episode uses about 750).
 4. Click **Create repository**.
 

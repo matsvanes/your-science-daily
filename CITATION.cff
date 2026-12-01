@@ -15,6 +15,7 @@ authors:
   - given-names: "Mats W.J."
     name-particle: "van"
     family-names: "Es"
+    orcid: "https://orcid.org/0000-0002-7133-509X"
 version: "1.0.0"
 license: Apache-2.0
 repository-code: "https://github.com/matsvanes/your-science-daily"

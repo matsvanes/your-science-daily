@@ -1,6 +1,6 @@
 # Your Science Daily
 
-A personal daily podcast of new research papers. Your Science Daily finds recent papers that match your research interests, reads their **full text**, and turns the best ones into a narrated episode - question, methods, results and discussion, read by alternating voices - that is waiting for you every morning. It runs entirely on free services: GitHub Actions, free large language models (LLMs), and an open-weight text-to-speech model.
+A personal daily podcast of new research papers. Your Science Daily finds recent papers that match your research interests, reads their **full text** (open access, or text you add yourself - see [Access to papers](#access-to-papers-and-personal-use)), and turns the best ones into a narrated episode - question, methods, results and discussion, read by alternating voices - that is waiting for you every morning. It runs entirely on free services: GitHub Actions, free large language models (LLMs), and an open-weight text-to-speech model.
 
 It was built for neuroscience (MEG/EEG), but nothing in it is tied to a field: your field is part of your interest profile, set on the dashboard - from what the searches look for to which words the ranking counts as on- or off-topic.
 
@@ -49,13 +49,25 @@ Everything is free to use at this scale; only the LLM and OpenAlex need a (free)
 | [OpenAlex](https://openalex.org) | Same-day preprints with full text; researchers and citations | Yes (free) | Optional. $1 of requests a day for free; a day uses a few cents. |
 | [ORCID public API](https://info.orcid.org/documentation/features/public-api/), [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | Finding researchers and journals for your profile | - | |
 
+## Access to papers and personal use
+
+**It doesn't give you access to papers.** Your Science Daily only narrates a paper from its full text, and it fetches that text only where it's openly available: arXiv, the open-access papers in PubMed Central (via Europe PMC), and preprints in OpenAlex. A paper behind a paywall is left out unless you can read it yourself - through your institution's subscription, say - and add its text by hand with the [Firefox extension](firefox-extension/README.md), the [phone bookmarklets](mobile/README.md), or by sharing its PDF to the Android app. In fields where most new papers are paywalled, expect shorter episodes, or plan to add papers yourself.
+
+**It's meant for personal use.** An episode is a summary of other people's papers, written from their full text, for you to listen to. Before you do more than that, check the licence of each paper and the terms of each publisher and website you take text from:
+
+- Open access doesn't always mean free to reuse. CC BY allows sharing with credit; CC BY-NC rules out commercial use; some free-to-read papers come with no reuse licence at all.
+- Publishers' subscription terms often forbid redistributing their content, and some restrict text mining or passing text to third-party services. That includes the LLM provider your episodes are written with.
+- In a public repository, the text you capture (in `data/reading_list.json`), the scripts and the episodes are public too. If you capture text from paywalled papers, keep your repository private and your episodes to yourself.
+
+The software is licensed for any use (see [Licence and citation](#licence-and-citation)); the papers it reads are not covered by that licence. Making sure your use of them is allowed is up to you.
+
 ## Privacy
 
 Your reading list, ratings, profile and settings are JSON files in `data/`, committed to your repository so the GitHub Actions runs can read them - in a public repository, they're public. API keys are never stored in the repository: they're GitHub Actions secrets, encrypted by GitHub, and the dashboard can set them but not read them.
 
 ## Limitations
 
-- **Open access only, unless you capture it.** Paywalled papers need their text captured by you (Firefox extension, or sharing the PDF to the app).
+- **Open access only, unless you add it.** Paywalled papers need your own access and their text added by you (Firefox extension, bookmarklets, or sharing the PDF to the app) - see [Access to papers](#access-to-papers-and-personal-use).
 - **Your field needs describing.** The first, keyword-based ranking is only as good as your profile's keywords and field word lists; a new profile starts empty. The profile page can fill in the neuroscience example it was built with, to show what goes where.
 - **Free LLMs change.** Free models come and go; when the configured one disappears, backups take over, and the dashboard's *Keys and models* page lets you switch.
 - **Private repositories and podcast apps.** Episode audio is attached to GitHub Releases. In a private repository those need a token to download, so podcast apps can't play them - use the Android app, which has one.
