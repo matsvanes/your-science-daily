@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use Your Science Daily in your work, please cite it as below."
+type: software
+title: "Your Science Daily: a personal daily podcast of new research papers"
+abstract: >-
+  Your Science Daily finds new research papers that match a researcher's interest
+  profile (keywords, followed researchers and journals, key papers, and
+  past ratings), screens them for relevance with a large language model,
+  and turns the best ones into a narrated daily podcast episode written
+  from each paper's full text, never its abstract. It runs on free
+  services: GitHub Actions, free large language models, and the
+  open-weight Kokoro text-to-speech model. It comes with a web dashboard,
+  an Android app and browser capture tools.
+authors:
+  - given-names: "Mats W.J."
+    name-particle: "van"
+    family-names: "Es"
+version: "1.0.0"
+license: Apache-2.0
+repository-code: "https://github.com/matsvanes/your-science-daily"
+date-released: "2026-12-01"
+keywords:
+  - research literature
+  - podcast
+  - text-to-speech
+  - large language models
+  - full text
+  - open access
+  - neuroscience

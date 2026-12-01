@@ -1,0 +1,24 @@
+# Episode archives (out/) are tracked deliberately, except the audio itself -
+# transcripts/digests/shownotes are tiny and worth keeping forever (also what
+# `neuronews regenerate --date` reads from); the mp3 is what the podcast app
+# already holds its own copy of, so there's no need to keep it in git history.
+out/**/podcast.mp3
+site/
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.claude/
+
+# Personal bookmarklets have your dashboard password baked in - only the
+# *.example.js templates are ever tracked (see mobile/build-bookmarklet.js).
+mobile/capture-bookmarklet.js
+mobile/add-paper-bookmarklet.js
+
+# The latest app build, kept here for installing on the phone (see
+# android-app/README.md) - an 11 MB binary per release would bloat git history
+# and every clone of it, Render's included.
+/NeuroNews.apk
+
+# Release builds of the app
+/*.apk

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neuronews"
+version = "0.1.0"
+description = "A personal daily podcast of new research papers, narrated from their full text"
+readme = "README.md"
+# Pinned to Kokoro's own supported range (it requires <3.13).
+requires-python = ">=3.10,<3.13"
+authors = [{name = "Mats W.J. van Es"}]
+license = {text = "Apache-2.0"}
+# pypdfium2: reading a paper's PDF shared from the phone
+# (fulltext.text_from_pdf) - a ~3MB wheel bundling Chrome's PDF engine.
+# pynacl: encrypting API keys for GitHub (github_settings.py).
+dependencies = ["pypdfium2>=4.0", "pynacl>=1.5"]
+
+# Only needed for episode generation (neuronews run/regenerate), which is
+# what daily.yml/regenerate.yml do. The dashboard (neuronews serve, e.g. on
+# Render) never synthesizes audio, and installing torch/kokoro there would
+# make an otherwise-tiny stdlib-only web app balloon to 1.5GB+ for nothing.
+[project.optional-dependencies]
+audio = ["edge-tts>=6.1.18", "pydub>=0.25.1", "kokoro>=0.9.4", "soundfile"]
+
+[project.scripts]
+neuronews = "neuronews.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

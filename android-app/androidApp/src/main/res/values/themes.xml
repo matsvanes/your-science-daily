@@ -1,0 +1,12 @@
+<resources>
+    <!-- Compose draws everything; this only colours the window before the first frame. -->
+    <style name="Theme.NeuroNews" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <!-- The share sheet's dialog floats over whatever app the link came from. -->
+    <style name="Theme.NeuroNews.Translucent" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

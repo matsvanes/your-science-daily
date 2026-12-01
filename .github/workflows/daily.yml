@@ -1,0 +1,145 @@
+name: daily-neuronews
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: neuronews-pages
+  cancel-in-progress: false
+
+on:
+  schedule:
+    # Once daily, early UK morning. GitHub schedules are best-effort and start
+    # late under load - at "0 4" (on the hour, when every cron fires) runs
+    # began 5-6 hours late in Sep-Oct 2026 - so this is early and off the
+    # hour. There's deliberately no "only proceed if it's exactly Nam local"
+    # gate here anymore, since that previously caused a delayed run to build
+    # successfully and then skip deployment entirely because the wall-clock
+    # check no longer matched by the time the job actually executed. A late
+    # run on a day whose episode was made by hand is a no-op.
+    - cron: "17 2 * * *"
+  workflow_dispatch: {}
+
+env:
+  # Empty = this repository's GitHub Pages address (config.py); set the
+  # variable for a custom domain.
+  NEURONEWS_PUBLIC_URL: ${{ vars.NEURONEWS_PUBLIC_URL }}
+  NEURONEWS_PODCAST_EMAIL: ${{ vars.NEURONEWS_PODCAST_EMAIL }}
+  NEURONEWS_PODCAST_TITLE: ${{ vars.NEURONEWS_PODCAST_TITLE }}
+  # "owner/name" - lets site.py point each feed entry's audio at a permanent
+  # GitHub Release asset instead of the ephemeral site/archive/<date>/ path
+  # that GitHub Pages fully replaces on every deploy.
+  GITHUB_REPO: ${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.schedule.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Is today an episode day?
+        id: schedule
+        # Episodes can come out every N days and/or on weekdays only (set
+        # from the dashboard/app, stored in data/episode_settings.json). This
+        # workflow still wakes up daily; on an off day every step below is
+        # skipped, which takes seconds. A manual run always makes an episode.
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual run - making an episode whatever the schedule says."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            PYTHONPATH=src python -m neuronews.schedule today
+          fi
+      - name: Install ffmpeg and espeak-ng
+        if: steps.schedule.outputs.run == 'true'
+        # ffmpeg: audio segment concatenation (pydub). espeak-ng: phonemization
+        # for the free local Kokoro TTS model.
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+      - name: Run NeuroNews
+        if: steps.schedule.outputs.run == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          NEURONEWS_FALLBACK_MODELS: ${{ vars.NEURONEWS_FALLBACK_MODELS }}
+          NEURONEWS_TTS_API_KEY: ${{ secrets.NEURONEWS_TTS_API_KEY }}
+          NEURONEWS_TTS_BASE_URL: ${{ vars.NEURONEWS_TTS_BASE_URL }}
+          OPENAI_TTS_MODEL: ${{ vars.OPENAI_TTS_MODEL }}
+        run: |
+          # Kokoro pulls in torch, which defaults to the GPU/CUDA build (~1.5GB
+          # of nvidia-* wheels) even though this runner has no GPU. Installing
+          # the CPU-only build first satisfies that dependency before pip
+          # would otherwise fetch the CUDA one, cutting install time a lot.
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[audio]"
+          neuronews run
+      - name: Commit data + archive changes
+        if: steps.schedule.outputs.run == 'true'
+        # The morning run consumes ("tomorrow" -> used) curated items and may
+        # update feedback.json; persist that back so it doesn't get re-suggested
+        # by the afternoon preview or left stale for the next reader of the pool.
+        # Also commit today's episode archive (out/) so past days stay durably
+        # available for `neuronews regenerate --date` - .gitignore excludes the
+        # mp3 itself (the podcast app already holds its own copy of that; only
+        # the small text files are worth keeping in git forever).
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/reading_list.json data/feedback.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git add out/
+          if ! git diff --cached --quiet; then
+            git commit -m "NeuroNews: automated data + archive update from daily run"
+            # Another workflow run (e.g. a manual regenerate) may have pushed
+            # in the meantime; rebase our one commit on top and retry once
+            # rather than letting the whole job fail on a plain rejected push.
+            git push || (git pull --rebase --autostash && git push)
+          fi
+      - name: Upload episode audio to a permanent GitHub Release
+        if: steps.schedule.outputs.run == 'true'
+        # GitHub Pages' deploy step fully replaces the whole site on every
+        # run, so an mp3 placed in site/ only ever exists in whichever deploy
+        # is currently live - never a durable archive (this is why old
+        # episodes used to become unplayable). GitHub Releases are separate
+        # from Pages and persist forever, so today's episode gets its own
+        # release (tag episode-<date>) that site.py points the feed's
+        # <enclosure> at directly. Runs before "Prepare Pages site" so the
+        # asset is already live by the time the feed references it.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          MP3="out/$DATE/podcast.mp3"
+          if [ -f "$MP3" ]; then
+            gh release create "episode-$DATE" "$MP3" --title "${NEURONEWS_PODCAST_TITLE:-Your Science Daily} - $DATE" --notes "Episode audio for $DATE." \
+              || gh release upload "episode-$DATE" "$MP3" --clobber
+          fi
+      - name: Prepare Pages site
+        if: steps.schedule.outputs.run == 'true'
+        # Builds site/ from every dated archive that has a digest.json - see
+        # site.py.
+        run: neuronews publish-site --output site
+      - name: Upload Pages artifact
+        if: steps.schedule.outputs.run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

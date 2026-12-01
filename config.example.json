@@ -1,0 +1,8 @@
+{
+  "output_dir": "out",
+  "data_dir": "data",
+  "max_results_per_source": 20,
+  "podcast_title": "Your Science Daily",
+  "podcast_author": "NeuroNews",
+  "podcast_description": "A daily digest of new research papers in my field."
+}

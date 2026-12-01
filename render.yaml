@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: neuronews-dashboard
+    runtime: python
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: bash render-start.sh
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      # "you/your-science-daily" - your copy of this repository.
+      - key: GITHUB_REPO
+        sync: false
+      # Set these in the Render dashboard after the service is created -
+      # they're marked `sync: false` so Render prompts for them rather than
+      # expecting a value here (this file is committed to the repo, secrets
+      # never should be).
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: NEURONEWS_DASHBOARD_PASSWORD
+        sync: false
+      # Optional: OpenAlex searches for the profile page (see SETUP.md 3c).
+      - key: OPENALEX_API_KEY
+        sync: false
+    autoDeploy: true
+    # The dashboard itself pushes a commit after every add/update/remove/rate
+    # action (see gitsync.py) - without this filter, autoDeploy treats each
+    # one as new code and rebuilds+restarts the whole service, dropping
+    # whatever request was in flight. It doesn't need to redeploy for data-only
+    # changes at all: render-start.sh does its own fresh git clone of the data
+    # at container start and the running dashboard pulls live from there -
+    # only actual application code changes need a real redeploy.
+    buildFilter:
+      ignoredPaths:
+        - data/**
+        - out/**
+        - mobile/**
+        - firefox-extension/**
+        - android-app/**
+        - tools/**
+        - tests/**
+        - "*.md"

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="NeuroNews brain icon">
+  <g fill="#0f766e">
+    <!-- top lobes -->
+    <circle cx="38" cy="26" r="10"/>
+    <circle cx="62" cy="26" r="10"/>
+    <!-- upper side lobes -->
+    <circle cx="24" cy="36" r="11"/>
+    <circle cx="76" cy="36" r="11"/>
+    <!-- main hemispheres -->
+    <circle cx="37" cy="50" r="21"/>
+    <circle cx="63" cy="50" r="21"/>
+    <!-- lower side lobes -->
+    <circle cx="22" cy="62" r="10"/>
+    <circle cx="78" cy="62" r="10"/>
+    <!-- bottom lobes -->
+    <circle cx="36" cy="72" r="9"/>
+    <circle cx="64" cy="72" r="9"/>
+    <!-- brainstem -->
+    <rect x="43" y="76" width="14" height="18" rx="6"/>
+  </g>
+  <g fill="none" stroke="#e6f4f1" stroke-width="2.6" stroke-linecap="round">
+    <!-- longitudinal fissure -->
+    <path d="M50 20 C 47 34 53 44 49 56 C 53 66 47 74 50 90"/>
+    <!-- left hemisphere folds -->
+    <path d="M27 34 C 33 37 35 43 30 47"/>
+    <path d="M20 52 C 28 53 31 60 25 66"/>
+    <!-- right hemisphere folds -->
+    <path d="M73 34 C 67 37 65 43 70 47"/>
+    <path d="M80 52 C 72 53 69 60 75 66"/>
+  </g>
+</svg>

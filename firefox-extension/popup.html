@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Save to Your Science Daily</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="panel">
+      <p class="eyebrow">Your Science Daily Capture</p>
+      <h1 id="page-title">Current tab</h1>
+      <p id="page-url" class="subtle"></p>
+
+      <!-- Shown (and placed first) only when this tab matches something
+           already pending in the reading list without full text - the most
+           urgent action when it applies, so it shouldn't need scrolling
+           past the whole add-paper form to reach. -->
+      <div id="fulltext-section" class="fulltext-section" hidden>
+        <p class="subtle" id="fulltext-message"></p>
+        <div class="actions">
+          <button id="capture-fulltext">Capture full text</button>
+        </div>
+      </div>
+
+      <label>
+        Urgency
+        <select id="urgency">
+          <option value="tomorrow">Tomorrow</option>
+          <option value="this_week" selected>This week</option>
+          <option value="general">General pool</option>
+        </select>
+      </label>
+
+      <label>
+        Note
+        <textarea id="note" rows="2" placeholder="Why should this be in the queue?"></textarea>
+      </label>
+
+      <div class="actions">
+        <button id="save">Save current tab</button>
+      </div>
+
+      <p id="status" class="status">Ready.</p>
+
+      <details class="settings">
+        <summary>Dashboard settings</summary>
+
+        <label>
+          Dashboard URL
+          <input id="dashboard-url" type="url" value="http://127.0.0.1:8765">
+        </label>
+
+        <label>
+          Dashboard password <span class="subtle">(only if hosted remotely)</span>
+          <input id="dashboard-password" type="password" autocomplete="off">
+        </label>
+      </details>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

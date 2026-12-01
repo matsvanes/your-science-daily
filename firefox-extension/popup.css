@@ -1,0 +1,144 @@
+:root {
+  color-scheme: light;
+  --bg: #f4efe7;
+  --panel: #fffaf2;
+  --text: #102027;
+  --muted: #5d6a72;
+  --line: #d9cec0;
+  --accent: #0f766e;
+  --accent-2: #b45309;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 380px;
+  max-height: 560px;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #faf5eb 0%, #efe7d9 100%);
+  color: var(--text);
+  font-family: "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+}
+
+.panel {
+  padding: 14px 16px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  color: var(--accent-2);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+
+.subtle {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.92rem;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  background: #fff;
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.actions {
+  margin-top: 10px;
+}
+
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 14px;
+  background: linear-gradient(135deg, var(--accent), #115e59);
+  color: #fff;
+  cursor: pointer;
+}
+
+.status {
+  min-height: 1.1rem;
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.fulltext-section {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(180, 83, 9, 0.35);
+  border-radius: 12px;
+  background: rgba(180, 83, 9, 0.08);
+}
+
+.fulltext-section .actions {
+  margin-top: 8px;
+}
+
+.fulltext-section button {
+  background: linear-gradient(135deg, var(--accent-2), #92400e);
+}
+
+.settings {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.settings summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--muted);
+  list-style: none;
+}
+
+.settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings summary::before {
+  content: "▸ ";
+}
+
+.settings[open] summary::before {
+  content: "▾ ";
+}
+
+.settings label:first-of-type {
+  margin-top: 10px;
+}

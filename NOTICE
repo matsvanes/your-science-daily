@@ -1,0 +1,8 @@
+Your Science Daily
+Copyright 2026 Mats W.J. van Es
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Episodes are read by Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M),
+Apache License 2.0, which the daily runs download; it isn't part of this
+repository.

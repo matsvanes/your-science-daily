@@ -1,0 +1,36 @@
+{
+  "manifest_version": 2,
+  "name": "Your Science Daily Capture",
+  "version": "0.1.0",
+  "description": "Send the current tab into the Your Science Daily reading list.",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "storage",
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "https://*.onrender.com/*"
+  ],
+  "icons": {
+    "16": "icons/brain.svg",
+    "32": "icons/brain.svg",
+    "48": "icons/brain.svg",
+    "96": "icons/brain.svg"
+  },
+  "browser_action": {
+    "default_title": "Save to Your Science Daily",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/brain.svg",
+      "32": "icons/brain.svg"
+    }
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "applications": {
+    "gecko": {
+      "id": "neuronews-capture@example.local"
+    }
+  }
+}

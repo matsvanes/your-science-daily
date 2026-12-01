@@ -1,0 +1,105 @@
+name: neuronews-regenerate
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# Same group as daily-neuronews: regenerating and publishing must never race
+# with a scheduled daily run trying to deploy Pages at the same time.
+concurrency:
+  group: neuronews-pages
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Date to regenerate, YYYY-MM-DD (must already have an archive - see out/ in the repo)"
+        required: true
+        type: string
+
+env:
+  # Empty = this repository's GitHub Pages address (config.py); set the
+  # variable for a custom domain.
+  NEURONEWS_PUBLIC_URL: ${{ vars.NEURONEWS_PUBLIC_URL }}
+  NEURONEWS_PODCAST_EMAIL: ${{ vars.NEURONEWS_PODCAST_EMAIL }}
+  NEURONEWS_PODCAST_TITLE: ${{ vars.NEURONEWS_PODCAST_TITLE }}
+  GITHUB_REPO: ${{ github.repository }}
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg and espeak-ng
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+      - name: Regenerate the requested date
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          NEURONEWS_FALLBACK_MODELS: ${{ vars.NEURONEWS_FALLBACK_MODELS }}
+          NEURONEWS_TTS_API_KEY: ${{ secrets.NEURONEWS_TTS_API_KEY }}
+          NEURONEWS_TTS_BASE_URL: ${{ vars.NEURONEWS_TTS_BASE_URL }}
+          OPENAI_TTS_MODEL: ${{ vars.OPENAI_TTS_MODEL }}
+        run: |
+          # Kokoro pulls in torch, which defaults to the GPU/CUDA build (~1.5GB
+          # of nvidia-* wheels) even though this runner has no GPU. Installing
+          # the CPU-only build first satisfies that dependency before pip
+          # would otherwise fetch the CUDA one, cutting install time a lot.
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e ".[audio]"
+          neuronews regenerate --date "${{ inputs.date }}"
+      - name: Commit data + archive changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in data/reading_list.json data/feedback.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git add out/
+          if ! git diff --cached --quiet; then
+            git commit -m "NeuroNews: regenerated ${{ inputs.date }}"
+            # Another workflow run (e.g. the daily job) may have pushed in the
+            # meantime; rebase our one commit on top and retry once rather
+            # than letting the whole job fail on a plain rejected push.
+            git push || (git pull --rebase --autostash && git push)
+          fi
+      - name: Upload episode audio to a permanent GitHub Release
+        # Same reasoning as daily.yml: GitHub Pages replaces the whole site
+        # on every deploy, so audio needs to live somewhere durable. Tag
+        # matches the regenerated date so this just updates that date's
+        # existing release asset in place.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DATE="${{ inputs.date }}"
+          MP3="out/$DATE/podcast.mp3"
+          if [ -f "$MP3" ]; then
+            gh release create "episode-$DATE" "$MP3" --title "${NEURONEWS_PODCAST_TITLE:-Your Science Daily} - $DATE" --notes "Episode audio for $DATE." \
+              || gh release upload "episode-$DATE" "$MP3" --clobber
+          fi
+      - name: Prepare Pages site
+        # Republishes the full feed - every dated archive with a digest.json
+        # gets its own entry, so the just-regenerated date's item updates in
+        # place without disturbing any other date - see site.py.
+        run: neuronews publish-site --output site
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    needs: regenerate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
