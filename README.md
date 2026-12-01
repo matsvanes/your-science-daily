@@ -1,5 +1,7 @@
 # Your Science Daily
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24723223.svg)](https://doi.org/10.5281/zenodo.24723223)
+
 A personal daily podcast of new research papers. Your Science Daily finds recent papers that match your research interests, reads their **full text** (open access, or text you add yourself - see [Access to papers](#access-to-papers-and-personal-use)), and turns the best ones into a narrated episode - question, methods, results and discussion, read by alternating voices - that is waiting for you every morning. It runs entirely on free services: GitHub Actions, free large language models (LLMs), and an open-weight text-to-speech model.
 
 It was built for neuroscience (MEG/EEG), but nothing in it is tied to a field: your field is part of your interest profile, set on the dashboard - from what the searches look for to which words the ranking counts as on- or off-topic.
@@ -88,4 +90,8 @@ Your reading list, ratings, profile and settings are JSON files in `data/`, comm
 
 Your Science Daily is open source under the [Apache License 2.0](LICENSE): you may use, change and share it, commercially too, as long as you keep the licence and copyright notices ([NOTICE](NOTICE)) and mark what you changed.
 
-If you use it in your work, please cite it - [CITATION.cff](CITATION.cff) has the details (GitHub shows them under **Cite this repository**).
+If you use it in your work, please cite it:
+
+> van Es, M. W. J. *Your Science Daily: a personal daily podcast of new research papers* [Software]. Zenodo. https://doi.org/10.5281/zenodo.24723223
+
+That DOI covers all versions; each release has its own on [Zenodo](https://doi.org/10.5281/zenodo.24723223) (1.0.0: [10.5281/zenodo.24723224](https://doi.org/10.5281/zenodo.24723224)). [CITATION.cff](CITATION.cff) has the details - GitHub shows them under **Cite this repository**.

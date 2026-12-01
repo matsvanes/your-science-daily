@@ -13,11 +13,19 @@ abstract: >-
   an Android app and browser capture tools.
 authors:
   - given-names: "Mats W.J."
-    name-particle: "van"
-    family-names: "Es"
+    family-names: "van Es"
     orcid: "https://orcid.org/0000-0002-7133-509X"
 version: "1.0.0"
 license: Apache-2.0
+# All versions (resolves to the latest); each release also has its own DOI on Zenodo.
+doi: "10.5281/zenodo.24723223"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24723223"
+    description: "All versions"
+  - type: doi
+    value: "10.5281/zenodo.24723224"
+    description: "Version 1.0.0"
 repository-code: "https://github.com/matsvanes/your-science-daily"
 date-released: "2026-12-01"
 keywords:
